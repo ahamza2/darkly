@@ -44,4 +44,4 @@ Challenges 7–9 form a related chain in the documented lab: role escalation pro
 - `Resources/` — screenshots and other evidence associated with individual challenges.
 - `en.subject.pdf` — project subject document.
 
-These examples are educational and are not an exhaustive security checklist or a substitute for a full security assessment.
+These examples are educational and are not an exhaustive security checklist or a substitute for a full security assessment.  
