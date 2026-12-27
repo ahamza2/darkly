@@ -1,24 +1,47 @@
 # Darkly — Web Security Learning Project
 
-Darkly is a hands-on web security project built around a deliberately vulnerable web application. The goal is to identify security weaknesses in the local training environment, understand their impact, and document safer design practices. Use the materials only with the authorized lab instance.
+Darkly is a hands-on learning project for reviewing common web application security weaknesses in a deliberately vulnerable training application. This repository collects nine challenge write-ups, supporting screenshots, and (where present) local helper scripts. Each write-up describes the observed issue, its security impact, and recommended mitigations.
 
-## Vulnerability types covered
+> **Scope:** Use this material and any included scripts only with the authorized Darkly training instance running in your own lab. Do not test these techniques against public services, real accounts, or systems you do not own or have explicit permission to assess. Redact credentials, tokens, cookies, and other secrets before sharing evidence.
 
-### Broken Access Control (IDOR)
+## Challenge index
 
-An insecure direct object reference occurs when an application accepts an object identifier but fails to check whether the signed-in user is allowed to access that object. This can expose another user's private information. See [1_Broken_Access_Control](1_Broken_Access_Control/).
+| # | Topic | What the write-up documents |
+|---|---|---|
+| 1 | [Broken access control / IDOR](1_Broken_Access_Control/) | A profile lookup returns private profile data without verifying that the requester may view that account. |
+| 2 | [Weak password-reset token](2_upprotected_Reset_password/) | A predictable reset token undermines the account-recovery flow and can enable account takeover. |
+| 3 | [Unrestricted file upload](3_upnproticter_file_upload/) | The avatar upload accepts content that has not been safely validated as an allowed image. |
+| 4 | [Stored cross-site scripting (XSS)](4_xss_vulnerability/) | Persisted comment content is rendered as executable markup; the write-up also discusses the moderation bot and session exposure. |
+| 5 | [Cross-site request forgery (CSRF)](5_Cross_Site_Request_Forgery_origin_csrf/) | A state-changing settings request is accepted with an untrusted `Origin`; the evidence notes that this alone does not prove a browser-driven attack. |
+| 6 | [Excessive data exposure](6_Excessive_Data_Exposure/) | The authenticated `/api/grades` response is scoped to the current student but includes internal fields the UI does not need. The write-up distinguishes this from BOLA. |
+| 7 | [Privilege escalation / mass assignment](7_upgrade_role_to_cadet/) | A profile update accepts a protected role field, allowing a student to obtain elevated access. |
+| 8 | [XML External Entity (XXE)](8_XML_External_Entity_xxe/) | XML import processing resolves external entities and exposes internal configuration. Treat the captured evidence as sensitive. |
+| 9 | [PocketBase administrative access](9_access_pocket_base/) | The write-up documents how exposed service information and credentials from the preceding XXE challenge lead to database administration access. |
 
-### Insecure Password Reset
+## How to use this repository
 
-A password-reset flow is insecure when its reset token is predictable or not properly verified. An attacker may be able to reset another user's password and take over the account. Reset tokens should be random, single-use, short-lived, and delivered through a verified channel. See [2_upprotected_Reset_password](2_upprotected_Reset_password/).
+1. Run the deliberately vulnerable application only in the authorized local training environment described by the course materials.
+2. Open a numbered challenge directory and read its `explanation.md` for the finding, evidence, impact, and defensive recommendations.
+3. Use screenshots in each `Resources/` directory as supporting evidence. Review them for sensitive information before publishing or sharing.
+4. Treat any `exploit.sh` or other helper as lab-only material; inspect it before use and do not point it at third-party systems.
 
-### Unrestricted File Upload
+Challenges 7–9 form a related chain in the documented lab: role escalation provides access used in the XXE scenario, and the configuration exposure described there supplies context for the PocketBase finding. Each challenge remains a separate security lesson and should be assessed independently when validating a fix.
 
-An upload feature is vulnerable when it accepts files without validating their actual content and safely handling them. Unexpected files can be stored or served, potentially enabling content spoofing or more serious attacks if the server executes them. Validate and re-encode allowed image types, limit size, and store uploads where they cannot be executed. See [3_upnproticter_file_upload](3_upnproticter_file_upload/).
+## Defensive themes
 
-## Project layout
+- Enforce authorization on the server for every requested object and privileged action; never treat hidden UI elements as access control.
+- Return explicit response schemas containing only the data the client needs. Keep secrets and internal metadata out of API responses.
+- Use cryptographically random, single-use, short-lived password-reset tokens and protect account-recovery workflows.
+- Validate uploads by inspecting and safely re-encoding file content; store uploads so they cannot be executed as application code.
+- Encode untrusted output, protect session cookies, use a strict Content Security Policy, and apply CSRF defenses to state-changing requests.
+- Disable DTD and external entity resolution in XML parsers, and keep administrative interfaces and credentials isolated.
+- Treat `robots.txt`, error pages, and route names as public information—not as security boundaries.
+- Add regression tests for authorization, response-field allowlists, parser settings, and security-sensitive workflows.
 
-- Each numbered challenge directory contains its explanation, a local lab script, and the challenge flag.
-- The `Resources` directories contain screenshots documenting the findings.
+## Repository layout
 
-This repository currently documents three vulnerability examples; it is not a complete catalogue of web security issues.
+- `1_.../` through `9_.../` — numbered challenge reports and available lab materials.
+- `Resources/` — screenshots and other evidence associated with individual challenges.
+- `en.subject.pdf` — project subject document.
+
+These examples are educational and are not an exhaustive security checklist or a substitute for a full security assessment.
