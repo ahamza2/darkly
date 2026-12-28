@@ -1,8 +1,8 @@
 # Information Disclosure via Verbose HTTP Headers
 
-> **Category:** CWE-200 (Exposure of Sensitive Information to an Unauthorized Actor)  
+<!-- > **Category:** CWE-200 (Exposure of Sensitive Information to an Unauthorized Actor)  
 > **OWASP:** A05 — Security Misconfiguration  
-> **Severity:** Low / Informational (enabler — not directly exploitable)  
+> **Severity:** Low / Informational (enabler — not directly exploitable)   -->
 > **Flag:** None — this is a misconfiguration challenge, not a flag challenge.
 
 ## Finding

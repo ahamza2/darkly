@@ -1,7 +1,7 @@
 # Path Traversal — Internal File Disclosure
 
-> **Category:** CWE-22 (Improper Limitation of a Pathname to a Restricted Directory)
-> **Lab flag:** `FLAG{d0t_d0t_sl4sh_4ll_th3_w4y_d0wn}`
+<!-- > **Category:** CWE-22 (Improper Limitation of a Pathname to a Restricted Directory) -->
+> **flag:** `FLAG{d0t_d0t_sl4sh_4ll_th3_w4y_d0wn}`
 
 ## Finding
 
