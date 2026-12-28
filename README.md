@@ -1,6 +1,6 @@
 # Darkly — Web Security Learning Project
 
-Darkly is a hands-on learning project for reviewing common web application security weaknesses in a deliberately vulnerable training application. This repository collects nine challenge write-ups, supporting screenshots, and (where present) local helper scripts. Each write-up describes the observed issue, its security impact, and recommended mitigations.
+Darkly is a hands-on learning project for reviewing common web application security weaknesses in a deliberately vulnerable training application. This repository collects eleven challenge write-ups, supporting screenshots, and (where present) local helper scripts. Each write-up describes the observed issue, its security impact, and recommended mitigations.
 
 > **Scope:** Use this material and any included scripts only with the authorized Darkly training instance running in your own lab. Do not test these techniques against public services, real accounts, or systems you do not own or have explicit permission to assess. Redact credentials, tokens, cookies, and other secrets before sharing evidence.
 
@@ -17,6 +17,8 @@ Darkly is a hands-on learning project for reviewing common web application secur
 | 7 | [Privilege escalation / mass assignment](7_upgrade_role_to_cadet/) | A profile update accepts a protected role field, allowing a student to obtain elevated access. |
 | 8 | [XML External Entity (XXE)](8_XML_External_Entity_xxe/) | XML import processing resolves external entities and exposes internal configuration. Treat the captured evidence as sensitive. |
 | 9 | [PocketBase administrative access](9_access_pocket_base/) | The write-up documents how exposed service information and credentials from the preceding XXE challenge lead to database administration access. |
+| 10 | [Path traversal — internal file disclosure](10_Path_Traversal/) | A client-controlled `file` parameter is joined to the download directory without canonicalization, allowing reads outside the webroot. Custom 404 pages and denied `/backup` headers leak route hints and backup metadata. |
+| 11 | [Leaked JWT signing secret](11_Leaked_JWT_Signing_Secret/) | A JWT signing secret exposed in client-visible content lets a user forge tokens and escalate privileges. The write-up covers token structure, root cause, and key rotation. |
 
 ## How to use this repository
 
@@ -25,7 +27,7 @@ Darkly is a hands-on learning project for reviewing common web application secur
 3. Use screenshots in each `Resources/` directory as supporting evidence. Review them for sensitive information before publishing or sharing.
 4. Treat any `exploit.sh` or other helper as lab-only material; inspect it before use and do not point it at third-party systems.
 
-Challenges 7–9 form a related chain in the documented lab: role escalation provides access used in the XXE scenario, and the configuration exposure described there supplies context for the PocketBase finding. Each challenge remains a separate security lesson and should be assessed independently when validating a fix.
+Challenges 7–9 form a related chain in the documented lab: role escalation provides access used in the XXE scenario, and the configuration exposure described there supplies context for the PocketBase finding. Challenges 10 and 11 extend the theme of information disclosure: path traversal exposes internal notes and metadata (including credential hints), while the leaked JWT signing secret turns a single disclosure into full token forgery and privilege escalation. Each challenge remains a separate security lesson and should be assessed independently when validating a fix.
 
 ## Defensive themes
 
@@ -36,12 +38,16 @@ Challenges 7–9 form a related chain in the documented lab: role escalation pro
 - Encode untrusted output, protect session cookies, use a strict Content Security Policy, and apply CSRF defenses to state-changing requests.
 - Disable DTD and external entity resolution in XML parsers, and keep administrative interfaces and credentials isolated.
 - Treat `robots.txt`, error pages, and route names as public information—not as security boundaries.
-- Add regression tests for authorization, response-field allowlists, parser settings, and security-sensitive workflows.
+- Canonicalize user-supplied paths and verify they remain inside the intended root; reject traversal payloads (`../`, encoded variants, absolute paths).
+- Strip internal metadata and backup configuration from response headers, especially on 403/404 responses, and never leak route hints in error pages.
+- Keep signing secrets and credentials in server-side secret storage; rotate any exposed key and invalidate tokens signed with it.
+- Verify JWT signatures and standard claims (expiration, issuer, audience) on every protected request, and derive roles from trusted server-side records rather than client-controlled claims.
+- Add regression tests for authorization, response-field allowlists, parser settings, path canonicalization, header sanitization, token validation, and security-sensitive workflows.
 
 ## Repository layout
 
-- `1_.../` through `9_.../` — numbered challenge reports and available lab materials.
+- `1_.../` through `11_.../` — numbered challenge reports and available lab materials.
 - `Resources/` — screenshots and other evidence associated with individual challenges.
 - `en.subject.pdf` — project subject document.
 
-These examples are educational and are not an exhaustive security checklist or a substitute for a full security assessment.  
+These examples are educational and are not an exhaustive security checklist or a substitute for a full security assessment.
